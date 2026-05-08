@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de IMC - Versão Avançada</title>
+  <style>
+    /* Estilo geral */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      background: #fff;
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      max-width: 450px;
+      width: 100%;
+      transition: transform 0.3s ease;
+    }
+
+    .container:hover {
+      transform: translateY(-5px);
+    }
+
+    h1 {
+      margin-bottom: 10px;
+      color: #333;
+      font-size: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .subtitle {
+      color: #666;
+      margin-bottom: 30px;
+      font-size: 14px;
+    }
+
+    .input-group {
+      margin-bottom: 20px;
+      text-align: left;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #555;
+      font-size: 14px;
+    }
+
+    .input-wrapper {
+      position: relative;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 18px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 12px 12px 40px;
+      border: 2px solid #e0e0e0;
+      border-radius: 10px;
+      font-size: 16px;
+      transition: all 0.3s;
+      background: #fafafa;
+    }
+
+    input:focus {
+      border-color: #667eea;
+      outline: none;
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    input.invalid {
+      border-color: #ef4444;
+      background: #fef2f2;
+    }
+
+    button {
+      margin-top: 10px;
+      padding: 14px;
+      width: 100%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border: none;
+      border-radius: 10px;
+      color: #fff;
+      font-size: 18px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    .resultado-area {
+      margin-top: 30px;
+      padding-top: 20px;
+      border-top: 2px solid #f0f0f0;
+    }
+
+    .resultado {
+      font-size: 24px;
+      font-weight: bold;
+      color: #333;
+      margin-bottom: 15px;
+    }
+
+    .status {
+      padding: 15px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 18px;
+      transition: all 0.3s;
+    }
+
+    .info {
+      margin-top: 20px;
+      padding: 15px;
+      background: #f8f9fa;
+      border-radius: 10px;
+      font-size: 12px;
+      color: #666;
+      text-align: left;
+    }
+
+    .info h4 {
+      margin-bottom: 10px;
+      color: #333;
+    }
+
+    .info table {
+      width: 100%;
+      font-size: 11px;
+    }
+
+    .info td {
+      padding: 4px;
+    }
+
+    .info td:first-child {
+      font-weight: bold;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate {
+      animation: slideIn 0.3s ease;
+    }
+
+    /* Classes de status */
+    .baixo-peso {
+      background: linear-gradient(135deg, #ffeaa7, #fdcb6e);
+      color: #d63031;
+    }
+    .peso-normal {
+      background: linear-gradient(135deg, #c8e6c9, #81c784);
+      color: #2e7d32;
+    }
+    .sobrepeso {
+      background: linear-gradient(135deg, #ffe0b2, #ffb74d);
+      color: #e65100;
+    }
+    .obesidade-1 {
+      background: linear-gradient(135deg, #ffccbc, #ff8a65);
+      color: #bf360c;
+    }
+    .obesidade-2 {
+      background: linear-gradient(135deg, #ffab91, #ff5722);
+      color: #bf360c;
+    }
+    .obesidade-3 {
+      background: linear-gradient(135deg, #ef9a9a, #e53935);
+      color: #b71c1c;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>
+      <span>⚖️</span>
+      Calculadora de IMC
+    </h1>
+    <div class="subtitle">Descubra seu índice de massa corporal</div>
+    
+    <div class="input-group">
+      <label for="peso">Peso (kg)</label>
+      <div class="input-wrapper">
+        <span class="input-icon">⚡</span>
+        <input type="number" id="peso" placeholder="Ex: 70.5" step="0.1" min="0">
+      </div>
+    </div>
+    
+    <div class="input-group">
+      <label for="altura">Altura (m)</label>
+      <div class="input-wrapper">
+        <span class="input-icon">📏</span>
+        <input type="number" id="altura" placeholder="Ex: 1.75" step="0.01" min="0">
+      </div>
+    </div>
+    
+    <button onclick="calcularIMC()">Calcular IMC</button>
+    
+    <div class="resultado-area" id="resultadoArea" style="display: none;">
+      <div class="resultado" id="resultado"></div>
+      <div class="status" id="status"></div>
+    </div>
+
+    <div class="info">
+      <h4>📊 Tabela de referência (OMS)</h4>
+      <table>
+        <tr><td>Abaixo do peso</td><td>&lt; 18.5</td></tr>
+        <tr><td>Peso normal</td><td>18.5 - 24.9</td></tr>
+        <tr><td>Sobrepeso</td><td>25.0 - 29.9</td></tr>
+        <tr><td>Obesidade Grau I</td><td>30.0 - 34.9</td></tr>
+        <tr><td>Obesidade Grau II</td><td>35.0 - 39.9</td></tr>
+        <tr><td>Obesidade Grau III</td><td>≥ 40.0</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    // Cache de elementos DOM
+    const pesoInput = document.getElementById('peso');
+    const alturaInput = document.getElementById('altura');
+    const resultadoDiv = document.getElementById('resultado');
+    const statusDiv = document.getElementById('status');
+    const resultadoArea = document.getElementById('resultadoArea');
+
+    // Remover classes de validação quando o usuário digitar
+    pesoInput.addEventListener('input', () => removeInvalidClass(pesoInput));
+    alturaInput.addEventListener('input', () => removeInvalidClass(alturaInput));
+
+    // Permitir calcular com Enter
+    const inputs = [pesoInput, alturaInput];
+    inputs.forEach(input => {
+      input.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+          calcularIMC();
+        }
+      });
+    });
+
+    function removeInvalidClass(element) {
+      element.classList.remove('invalid');
+    }
+
+    function showError(message) {
+      resultadoArea.style.display = 'block';
+      resultadoDiv.textContent = '❌ Erro';
+      statusDiv.textContent = message;
+      statusDiv.className = 'status';
+      statusDiv.style.background = '#fee';
+      statusDiv.style.color = '#c00';
+      
+      // Adicionar animação
+      resultadoArea.classList.remove('animate');
+      setTimeout(() => resultadoArea.classList.add('animate'), 10);
+    }
+
+    function validarEntradas(peso, altura) {
+      // Validações mais robustas
+      if (isNaN(peso) || isNaN(altura)) {
+        return 'Por favor, preencha ambos os campos.';
+      }
+      
+      if (peso <= 0) {
+        pesoInput.classList.add('invalid');
+        return 'Por favor, insira um peso válido (maior que 0).';
+      }
+      
+      if (peso > 500) {
+        pesoInput.classList.add('invalid');
+        return 'Peso muito alto. Verifique se está em quilogramas.';
+      }
+      
+      if (altura <= 0) {
+        alturaInput.classList.add('invalid');
+        return 'Por favor, insira uma altura válida (maior que 0).';
+      }
+      
+      if (altura > 2.5) {
+        alturaInput.classList.add('invalid');
+        return 'Altura muito alta. Verifique se está em metros (ex: 1.75).';
+      }
+      
+      if (altura < 0.5) {
+        alturaInput.classList.add('invalid');
+        return 'Altura muito baixa. Verifique se está em metros (ex: 1.75).';
+      }
+      
+      return null; // Sem erro
+    }
+
+    function getStatusClass(imc) {
+      if (imc < 18.5) return 'baixo-peso';
+      if (imc < 25) return 'peso-normal';
+      if (imc < 30) return 'sobrepeso';
+      if (imc < 35) return 'obesidade-1';
+      if (imc < 40) return 'obesidade-2';
+      return 'obesidade-3';
+    }
+
+    function getStatusText(imc) {
+      if (imc < 18.5) return '⚠️ Abaixo do peso';
+      if (imc < 25) return '✅ Peso normal (saudável)';
+      if (imc < 30) return '⚠️ Sobrepeso';
+      if (imc < 35) return '⚡ Obesidade Grau I';
+      if (imc < 40) return '🔥 Obesidade Grau II';
+      return '💀 Obesidade Grau III (mórbida)';
+    }
+
+    function getRecomendacao(imc) {
+      if (imc < 18.5) return 'Consulte um nutricionista para ganhar peso de forma saudável.';
+      if (imc < 25) return 'Parabéns! Mantenha hábitos saudáveis.';
+      if (imc < 30) return 'Considere aumentar atividades físicas e melhorar alimentação.';
+      if (imc < 35) return 'Procure orientação médica para evitar riscos à saúde.';
+      if (imc < 40) return 'Risco alto de doenças. Busque acompanhamento profissional urgente.';
+      return 'Situação crítica. Procure ajuda médica imediatamente.';
+    }
+
+    function calcularIMC() {
+      // Limpar validações anteriores
+      removeInvalidClass(pesoInput);
+      removeInvalidClass(alturaInput);
+      
+      const peso = parseFloat(pesoInput.value);
+      const altura = parseFloat(alturaInput.value);
+      
+      // Validar entradas
+      const erro = validarEntradas(peso, altura);
+      if (erro) {
+        showError(erro);
+        return;
+      }
+      
+      // Calcular IMC com 2 casas decimais
+      const imc = peso / (altura * altura);
+      const imcFormatado = imc.toFixed(2);
+      
+      // Obter status
+      const statusText = getStatusText(imc);
+      const statusClass = getStatusClass(imc);
+      const recomendacao = getRecomendacao(imc);
+      
+      // Montar resultado completo
+      let faixaIdeal = '';
+      if (imc < 18.5) {
+        const pesoIdealMin = 18.5 * (altura * altura);
+        const pesoIdealMax = 24.9 * (altura * altura);
+        faixaIdeal = `<div style="margin-top: 10px; font-size: 13px;">Peso ideal para sua altura: ${pesoIdealMin.toFixed(1)}kg - ${pesoIdealMax.toFixed(1)}kg</div>`;
+      } else if (imc > 24.9) {
+        const pesoIdealMin = 18.5 * (altura * altura);
+        const pesoIdealMax = 24.9 * (altura * altura);
+        faixaIdeal = `<div style="margin-top: 10px; font-size: 13px;">Peso ideal para sua altura: ${pesoIdealMin.toFixed(1)}kg - ${pesoIdealMax.toFixed(1)}kg</div>`;
+      }
+      
+      // Exibir resultados
+      resultadoArea.style.display = 'block';
+      resultadoDiv.innerHTML = `📊 Seu IMC: <strong>${imcFormatado}</strong>`;
+      statusDiv.innerHTML = `${statusText}<br><small style="font-size: 13px; display: block; margin-top: 8px;">💡 ${recomendacao}</small>${faixaIdeal}`;
+      statusDiv.className = `status ${statusClass}`;
+      
+      // Adicionar animação
+      resultadoArea.classList.remove('animate');
+      setTimeout(() => resultadoArea.classList.add('animate'), 10);
+      
+      // Salvar no localStorage para persistência
+      try {
+        localStorage.setItem('ultimoPeso', peso);
+        localStorage.setItem('ultimaAltura', altura);
+        localStorage.setItem('ultimoIMC', imcFormatado);
+      } catch(e) {}
+    }
+    
+    // Carregar último cálculo do localStorage (opcional)
+    function carregarUltimosValores() {
+      try {
+        const ultimoPeso = localStorage.getItem('ultimoPeso');
+        const ultimaAltura = localStorage.getItem('ultimaAltura');
+        if (ultimoPeso) pesoInput.value = ultimoPeso;
+        if (ultimaAltura) alturaInput.value = ultimaAltura;
+        
+        // Se tiver ambos, calcular automaticamente
+        if (ultimoPeso && ultimaAltura) {
+          setTimeout(() => calcularIMC(), 100);
+        }
+      } catch(e) {}
+    }
+    
+    // Inicializar
+    carregarUltimosValores();
+  </script>
+</body>
+</html>
